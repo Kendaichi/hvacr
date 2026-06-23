@@ -68,7 +68,7 @@ async function getAllServices(): Promise<Service[]> {
   return (data ?? []) as Service[];
 }
 
-export const revalidate = 0; //change to 60 if you want it to change only every 60 seconds
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const db = createAdminClient();

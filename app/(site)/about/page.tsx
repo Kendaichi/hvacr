@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Handshake, Shield, Wrench } from "lucide-react";
 import AnimatedSection from "@/components/AnimatedSection";
 
@@ -82,14 +83,13 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <section className="relative min-h-90 sm:min-h-100 md:h-[50vh] md:min-h-105 flex items-center overflow-hidden -mt-18 pt-22 pb-10 md:py-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/about-hero.webp"
           alt="Commercial HVAC rooftop installation"
-          className="absolute inset-0 w-full h-full object-cover"
-          loading="lazy"
-          width={1920}
-          height={800}
+          fill
+          className="object-cover"
+          priority
+          sizes="100vw"
         />
         <div className="absolute inset-0 bg-navy/85" />
         <div className="absolute inset-0 diagonal-texture" />

@@ -41,7 +41,7 @@ export default async function AdminLayout({
     <div className="min-h-screen bg-muted">
       <AdminSidebar userEmail={user.email ?? ""} profile={userProfile} />
       <div className="md:pl-60 pt-14 md:pt-0">
-        <main className="max-w-5xl mx-auto px-4 md:px-8 py-8">{children}</main>
+        <main className="px-4 md:px-8 py-8">{children}</main>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle, Phone } from "lucide-react";
 import AnimatedSection from "@/components/AnimatedSection";
@@ -152,13 +153,13 @@ export default async function HomePage() {
 
       {/* HERO */}
       <section className="relative flex flex-col min-h-[calc(100svh-72px)] lg:min-h-screen overflow-hidden -mt-18 pt-18">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/hero-industrial.webp"
           alt="Industrial cold storage refrigeration facility"
-          className="absolute inset-0 w-full h-full object-cover"
-          width={1920}
-          height={1080}
+          fill
+          className="object-cover"
+          priority
+          sizes="100vw"
         />
         <div className="absolute inset-0 bg-navy/80" />
         <div className="absolute inset-0 diagonal-texture" />
