@@ -4,6 +4,11 @@ import AnimatedSection from "@/components/AnimatedSection";
 import { createClient } from "@/lib/supabase/server";
 import ApplyButton from "./ApplyButton";
 import JobDescription from "./JobDescription";
+import { getPageContent } from "@/lib/content/page-content.server";
+import { CAREERS_DEFAULT } from "@/lib/content/registry";
+
+/** Reason-card icons, applied by position over the editable text. */
+const REASON_ICONS = [Users, TrendingUp, Award];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -36,44 +41,27 @@ const jsonLd = {
   },
 };
 
-export const metadata: Metadata = {
-  title: "Careers at HVACR Group | HVAC Jobs in QLD & NSW",
-  description:
-    "Join HVACR Group — one of Queensland's leading refrigeration and air conditioning employers. Explore career opportunities across Acro Refrigeration, Shelair and Koolacube.",
-  alternates: { canonical: "https://hvacrgroup.com.au/careers" },
-  openGraph: {
-    title: "Careers at HVACR Group | HVAC Jobs in QLD & NSW",
-    description:
-      "Join HVACR Group — one of Queensland's leading refrigeration and air conditioning employers. Explore career opportunities across Acro Refrigeration, Shelair and Koolacube.",
-    url: "https://hvacrgroup.com.au/careers",
-  },
-  twitter: {
-    title: "Careers at HVACR Group | HVAC Jobs in QLD & NSW",
-    description:
-      "Join HVACR Group — one of Queensland's leading refrigeration and air conditioning employers. Explore career opportunities across Acro Refrigeration, Shelair and Koolacube.",
-  },
-};
-
-const reasons = [
-  {
-    icon: Users,
-    title: "Family Culture",
-    desc: "We're a tight-knit group that values respect, collaboration and looking after our people.",
-  },
-  {
-    icon: TrendingUp,
-    title: "Career Growth",
-    desc: "Structured pathways for apprentices, tradespeople and managers across three specialist brands.",
-  },
-  {
-    icon: Award,
-    title: "Industry Leaders",
-    desc: "Work with the best equipment, systems and clients in the refrigeration and HVAC sector.",
-  },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getPageContent("/careers", CAREERS_DEFAULT);
+  return {
+    title: c.metaTitle,
+    description: c.metaDescription,
+    alternates: { canonical: "https://hvacrgroup.com.au/careers" },
+    openGraph: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+      url: "https://hvacrgroup.com.au/careers",
+    },
+    twitter: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+    },
+  };
+}
 
 export default async function CareersPage() {
   const supabase = await createClient();
+  const c = await getPageContent("/careers", CAREERS_DEFAULT);
   const { data } = await supabase
     .from("job_postings")
     .select("id, title, location, employment_type, description")
@@ -91,17 +79,14 @@ export default async function CareersPage() {
 
       <section className="bg-navy diagonal-texture -mt-18 pt-26 sm:pt-32 md:pt-43 pb-14 sm:pb-16 md:pb-20 lg:pb-25">
         <div className="container-main">
-          <p className="hero-eyebrow mb-3 sm:mb-4">Grow your career with us</p>
+          <p className="hero-eyebrow mb-3 sm:mb-4">{c.heroEyebrow}</p>
           <h1 className="font-display font-extrabold text-primary-foreground text-[32px] sm:text-[40px] md:text-[56px] leading-tight mb-4">
-            Join the{" "}
-            <span className="border-b-4 border-accent pb-1">
-              HVACR Group Family
-            </span>
-            .
+            {c.heroPrefix}
+            <span className="border-b-4 border-accent pb-1">{c.heroAccent}</span>
+            {c.heroSuffix}
           </h1>
           <p className="text-primary-foreground/70 font-body text-base sm:text-lg max-w-137.5">
-            Build your career with one of Queensland&apos;s most respected trade
-            services groups.
+            {c.heroSubtitle}
           </p>
         </div>
       </section>
@@ -109,27 +94,29 @@ export default async function CareersPage() {
       <section className="section-padding bg-card">
         <div className="container-main">
           <AnimatedSection className="text-center mb-8 sm:mb-12">
-            <h2 className="section-heading mb-4">Why Work With Us</h2>
+            <h2 className="section-heading mb-4">{c.whyHeading}</h2>
             <p className="text-muted-foreground font-body text-base sm:text-lg max-w-137.5 mx-auto">
-              We invest in our people because they&apos;re the foundation of
-              everything we do.
+              {c.whyIntro}
             </p>
           </AnimatedSection>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {reasons.map((r, i) => (
-              <AnimatedSection key={r.title} delay={i * 0.1}>
-                <div className="brand-card text-center h-full">
-                  <r.icon className="w-10 h-10 text-accent mx-auto mb-4" />
-                  <h3 className="font-display font-bold text-charcoal text-lg mb-2">
-                    {r.title}
-                  </h3>
-                  <p className="text-muted-foreground font-body text-sm leading-relaxed">
-                    {r.desc}
-                  </p>
-                </div>
-              </AnimatedSection>
-            ))}
+            {c.reasons.map((r, i) => {
+              const ReasonIcon = REASON_ICONS[i % REASON_ICONS.length];
+              return (
+                <AnimatedSection key={r.title} delay={i * 0.1}>
+                  <div className="brand-card text-center h-full">
+                    <ReasonIcon className="w-10 h-10 text-accent mx-auto mb-4" />
+                    <h3 className="font-display font-bold text-charcoal text-lg mb-2">
+                      {r.title}
+                    </h3>
+                    <p className="text-muted-foreground font-body text-sm leading-relaxed">
+                      {r.desc}
+                    </p>
+                  </div>
+                </AnimatedSection>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -138,9 +125,9 @@ export default async function CareersPage() {
       <section className="section-padding bg-surface-alt">
         <div className="container-main">
           <AnimatedSection className="text-center mb-8 sm:mb-12">
-            <h2 className="section-heading mb-4">Current Openings</h2>
+            <h2 className="section-heading mb-4">{c.openingsHeading}</h2>
             <p className="text-muted-foreground font-body text-base sm:text-lg max-w-137.5 mx-auto">
-              Explore available positions across our three specialist brands.
+              {c.openingsIntro}
             </p>
           </AnimatedSection>
 
@@ -181,8 +168,7 @@ export default async function CareersPage() {
             <AnimatedSection>
               <div className="max-w-3xl mx-auto bg-card rounded-xl p-8 text-center border border-border">
                 <p className="text-muted-foreground font-body text-base">
-                  No positions are currently listed. Check back soon or send a
-                  speculative application below.
+                  {c.noOpenings}
                 </p>
               </div>
             </AnimatedSection>
@@ -196,14 +182,14 @@ export default async function CareersPage() {
             <div className="bg-accent rounded-2xl p-6 sm:p-10 md:p-16 text-center">
               <Send className="w-10 h-10 sm:w-12 sm:h-12 text-accent-foreground mx-auto mb-4" />
               <h2 className="font-display font-bold text-accent-foreground text-2xl sm:text-[28px] md:text-[36px] mb-4">
-                Ready to Apply?
+                {c.ctaHeading}
               </h2>
               <p className="text-accent-foreground/90 font-body text-base sm:text-lg mb-6 max-w-122.5 mx-auto">
-                Send your resume and a cover letter to our recruitment team.
+                {c.ctaIntro}
               </p>
               <ApplyButton className="inline-flex items-center justify-center bg-navy text-primary-foreground font-body font-medium px-5 sm:px-8 h-12 sm:h-13 rounded-lg transition-transform duration-200 hover:scale-[1.03] text-sm sm:text-[15px] gap-2 w-full sm:w-auto">
                 <Send className="w-4 h-4 shrink-0" />
-                <span>Submit Your Application</span>
+                <span>{c.ctaButton}</span>
               </ApplyButton>
             </div>
           </AnimatedSection>

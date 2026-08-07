@@ -30,10 +30,18 @@ create policy "settings_admin_write" on public.site_settings
 insert into public.site_settings (key, value) values
   ('site_name',        'HVACR Group'),
   ('site_tagline',     ''),
-  ('contact_email',    ''),
-  ('contact_phone',    ''),
-  ('contact_address',  ''),
+  ('contact_email',    'info@hvacrgroup.com.au'),
+  ('contact_phone',    '1300 227 600'),
+  ('contact_address',  'Kelvin Grove, QLD 4059'),
   ('social_facebook',  ''),
   ('social_instagram', ''),
-  ('social_linkedin',  '')
+  ('social_linkedin',  ''),
+  -- Footer
+  ('footer_description',    'Queensland''s most trusted refrigeration and climate control group. Three specialist brands united by quality, compliance, and lasting relationships.'),
+  ('footer_abn',            '43 672 578 264'),
+  ('footer_copyright_name', 'HVACR Group Pty Ltd'),
+  ('footer_credentials',    'ARCtick Licensed | QBCC Certified | Veteran-Owned'),
+  ('footer_quick_links',    '[{"label":"Home","href":"/"},{"label":"About Us","href":"/about"},{"label":"Our Brands","href":"/brands"},{"label":"Careers","href":"/careers"},{"label":"Contact Us","href":"/contact"}]'),
+  ('footer_brands_heading', 'Our Brands'),
+  ('footer_brands_links',   '[{"label":"Acro Refrigeration","href":"https://acrorefrigeration.com.au"},{"label":"Shelair","href":"https://shelair.com.au"},{"label":"Koolacube","href":"https://koolacube.com.au"}]')
 on conflict (key) do nothing;

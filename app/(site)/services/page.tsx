@@ -4,6 +4,8 @@ import AnimatedSection from "@/components/AnimatedSection";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getServiceIcon } from "@/lib/serviceIcons";
+import { getPageContent } from "@/lib/content/page-content.server";
+import { SERVICES_DEFAULT } from "@/lib/content/registry";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -39,35 +41,27 @@ const jsonLd = {
   ],
 };
 
-export const metadata: Metadata = {
-  title: "Our Services | HVACR Group",
-  description:
-    "Comprehensive HVAC and refrigeration services across Queensland — commercial air conditioning, cold room construction, industrial cooling, and 24/7 emergency repairs.",
-  alternates: { canonical: "https://hvacrgroup.com.au/services" },
-  openGraph: {
-    title: "Our Services | HVACR Group",
-    description:
-      "Comprehensive HVAC and refrigeration services across Queensland — commercial air conditioning, cold room construction, industrial cooling, and 24/7 emergency repairs.",
-    url: "https://hvacrgroup.com.au/services",
-  },
-  twitter: {
-    title: "Our Services | HVACR Group",
-    description:
-      "Comprehensive HVAC and refrigeration services across Queensland — commercial air conditioning, cold room construction, industrial cooling, and 24/7 emergency repairs.",
-  },
-};
-
-const whyChoose = [
-  "50+ years of combined trade experience",
-  "ARCtick & QBCC licensed technicians",
-  "ISO-aligned quality management",
-  "Serving QLD & NSW",
-  "Dedicated account management",
-  "Transparent, fixed-price quoting",
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getPageContent("/services", SERVICES_DEFAULT);
+  return {
+    title: c.metaTitle,
+    description: c.metaDescription,
+    alternates: { canonical: "https://hvacrgroup.com.au/services" },
+    openGraph: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+      url: "https://hvacrgroup.com.au/services",
+    },
+    twitter: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+    },
+  };
+}
 
 export default async function ServicesPage() {
   const db = createAdminClient();
+  const c = await getPageContent("/services", SERVICES_DEFAULT);
   const { data } = await db
     .from("services")
     .select("slug, title, hero_description, icon_name, features")
@@ -92,15 +86,14 @@ export default async function ServicesPage() {
       {/* Hero */}
       <section className="bg-navy diagonal-texture -mt-18 pt-26 sm:pt-32 md:pt-43 pb-14 sm:pb-16 md:pb-20 lg:pb-25">
         <div className="container-main">
-          <p className="hero-eyebrow mb-3 sm:mb-4">What We Do</p>
+          <p className="hero-eyebrow mb-3 sm:mb-4">{c.heroEyebrow}</p>
           <h1 className="font-display font-extrabold text-primary-foreground text-[32px] sm:text-[40px] md:text-[56px] leading-tight mb-4">
-            Trade Services Built for{" "}
-            <span className="border-b-4 border-accent pb-1">Business</span>.
+            {c.heroPrefix}
+            <span className="border-b-4 border-accent pb-1">{c.heroAccent}</span>
+            {c.heroSuffix}
           </h1>
           <p className="text-primary-foreground/70 font-body text-base sm:text-lg max-w-137.5">
-            From commercial air conditioning to industrial refrigeration — we
-            deliver end-to-end HVAC solutions across Queensland and New South
-            Wales.
+            {c.heroSubtitle}
           </p>
         </div>
       </section>
@@ -110,14 +103,10 @@ export default async function ServicesPage() {
         <div className="container-main">
           <AnimatedSection>
             <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-              <p className="hero-eyebrow mb-3">Our Capabilities</p>
-              <h2 className="section-heading">
-                Specialist Services, Every Trade
-              </h2>
+              <p className="hero-eyebrow mb-3">{c.capabilitiesEyebrow}</p>
+              <h2 className="section-heading">{c.capabilitiesHeading}</h2>
               <p className="mt-4 text-muted-foreground text-base sm:text-lg leading-relaxed">
-                Three specialist brands operating as one. Whatever the scope,
-                our teams have the licensing, equipment, and experience to
-                deliver.
+                {c.capabilitiesIntro}
               </p>
             </div>
           </AnimatedSection>
@@ -169,21 +158,17 @@ export default async function ServicesPage() {
         <div className="container-main">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <AnimatedSection>
-              <p className="hero-eyebrow mb-3">Why HVACR Group</p>
-              <h2 className="section-heading mb-5">
-                The Credentials That Matter
-              </h2>
+              <p className="hero-eyebrow mb-3">{c.whyEyebrow}</p>
+              <h2 className="section-heading mb-5">{c.whyHeading}</h2>
               <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-8">
-                When you engage HVACR Group, you get the backing of three
-                specialist brands — combined experience, shared resources, and a
-                single point of accountability.
+                {c.whyIntro}
               </p>
               <ul className="grid sm:grid-cols-2 gap-3">
-                {whyChoose.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
+                {c.whyChoose.map((item) => (
+                  <li key={item.text} className="flex items-start gap-3">
                     <CheckCircle2 className="w-5 h-5 text-accent shrink-0 mt-0.5" />
                     <span className="text-charcoal text-[15px] font-medium">
-                      {item}
+                      {item.text}
                     </span>
                   </li>
                 ))}
@@ -194,26 +179,26 @@ export default async function ServicesPage() {
               <div className="bg-navy rounded-2xl p-8 sm:p-10 diagonal-texture relative overflow-hidden">
                 <div className="relative z-10">
                   <p className="text-accent font-display font-bold text-[40px] sm:text-[56px] leading-none mb-2">
-                    50+
+                    {c.statBigNumber}
                   </p>
                   <p className="text-primary-foreground/80 text-base mb-8">
-                    Years of combined trade experience across our three brands.
+                    {c.statBigText}
                   </p>
                   <div className="grid grid-cols-2 gap-6 border-t border-white/10 pt-8">
                     <div>
                       <p className="text-accent font-display font-bold text-3xl sm:text-4xl leading-none mb-1">
-                        QLD
+                        {c.stat1Number}
                       </p>
                       <p className="text-primary-foreground/70 text-sm">
-                        & NSW coverage
+                        {c.stat1Text}
                       </p>
                     </div>
                     <div>
                       <p className="text-accent font-display font-bold text-3xl sm:text-4xl leading-none mb-1">
-                        24/7
+                        {c.stat2Number}
                       </p>
                       <p className="text-primary-foreground/70 text-sm">
-                        Emergency response
+                        {c.stat2Text}
                       </p>
                     </div>
                   </div>
@@ -228,13 +213,12 @@ export default async function ServicesPage() {
       <section className="section-padding bg-navy diagonal-texture">
         <div className="container-main text-center">
           <AnimatedSection>
-            <p className="hero-eyebrow mb-3">Ready to Start?</p>
+            <p className="hero-eyebrow mb-3">{c.ctaEyebrow}</p>
             <h2 className="font-display font-extrabold text-primary-foreground text-[28px] sm:text-[36px] md:text-[44px] leading-tight mb-5 max-w-2xl mx-auto">
-              Speak to a Trade Specialist Today
+              {c.ctaHeading}
             </h2>
             <p className="text-primary-foreground/75 text-base sm:text-lg max-w-lg mx-auto mb-8">
-              Get a no-obligation quote for your next project. Our team responds
-              within one business day.
+              {c.ctaIntro}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a href="/contact" className="btn-primary rounded-full px-8">

@@ -7,7 +7,7 @@ import {
   Briefcase,
   ArrowRight,
   CheckCircle,
-  Circle,
+  Files,
   Settings,
 } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -91,15 +91,6 @@ export default async function AdminHomePage() {
     },
   ];
 
-  const staticSections = [
-    "Hero (headline, subheading, CTAs)",
-    "Trust Bar (certifications, stats)",
-    "About Section (company overview)",
-    "Services Overview (service cards)",
-    "Process Timeline (how it works)",
-    "CTA Banner",
-  ];
-
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -151,25 +142,29 @@ export default async function AdminHomePage() {
         </div>
       </section>
 
-      {/* Static sections */}
+      {/* Page copy & SEO */}
       <section className="space-y-3">
         <h2 className="text-base font-semibold flex items-center gap-2">
-          <Circle className="w-4 h-4 text-muted-foreground" /> Static Sections
-          <span className="text-xs font-normal text-muted-foreground">
-            (edit in code)
-          </span>
+          <CheckCircle className="w-4 h-4 text-green-600" /> Page Copy &amp; SEO
         </h2>
-        <div className="grid sm:grid-cols-2 gap-2">
-          {staticSections.map((s) => (
-            <div
-              key={s}
-              className="flex items-center gap-2.5 px-4 py-2.5 bg-secondary rounded-lg text-sm text-muted-foreground"
-            >
-              <Circle className="w-3 h-3 shrink-0" />
-              {s}
-            </div>
-          ))}
-        </div>
+        <Link
+          href="/admin/pages"
+          className="flex items-center gap-4 bg-card border border-border rounded-xl px-4 py-3.5 hover:border-accent/40 transition-colors group"
+        >
+          <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
+            <Files className="w-4 h-4 text-accent" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-sm group-hover:text-accent transition-colors">
+              Pages
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Edit the headings, body text, buttons and SEO of every page — Home,
+              About, Services, Brands, Careers, FAQs and Contact.
+            </p>
+          </div>
+          <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-accent transition-colors shrink-0" />
+        </Link>
       </section>
     </div>
   );

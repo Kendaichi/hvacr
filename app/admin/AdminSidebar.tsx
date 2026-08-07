@@ -17,6 +17,7 @@ import {
   Users,
   SlidersHorizontal,
   FileText,
+  Files,
   Server,
   LogOut,
   ExternalLink,
@@ -46,6 +47,12 @@ const navGroups: NavGroup[] = [
         label: "Home Page",
         href: "/admin/home",
         icon: Home,
+        permission: "home",
+      },
+      {
+        label: "Pages",
+        href: "/admin/pages",
+        icon: Files,
         permission: "home",
       },
       {

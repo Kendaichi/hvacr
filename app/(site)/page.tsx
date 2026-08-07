@@ -7,63 +7,26 @@ import CredentialsStrip from "@/components/home/CredentialsStrip";
 import FaqAccordion from "@/components/FaqAccordion";
 import { createClient } from "@/lib/supabase/server";
 import { getIcon } from "@/lib/icons";
+import { getPageContent } from "@/lib/content/page-content.server";
+import { HOME_DEFAULT } from "@/lib/content/registry";
 
-export const metadata: Metadata = {
-  title: {
-    absolute:
-      "HVACR Group | Refrigeration & Air Conditioning Experts | Brisbane QLD",
-  },
-  description:
-    "Queensland's most trusted refrigeration and climate control group. Three specialist brands — Acro Refrigeration, Shelair & Koolacube — serving commercial and industrial clients since 1972.",
-  alternates: { canonical: "https://hvacrgroup.com.au" },
-  openGraph: {
-    title:
-      "HVACR Group | Refrigeration & Air Conditioning Experts | Brisbane QLD",
-    description:
-      "Queensland's most trusted refrigeration and climate control group. Three specialist brands — Acro Refrigeration, Shelair & Koolacube — serving commercial and industrial clients since 1972.",
-    url: "https://hvacrgroup.com.au",
-  },
-  twitter: {
-    title:
-      "HVACR Group | Refrigeration & Air Conditioning Experts | Brisbane QLD",
-    description:
-      "Queensland's most trusted refrigeration and climate control group. Three specialist brands — Acro Refrigeration, Shelair & Koolacube — serving commercial and industrial clients since 1972.",
-  },
-};
-
-const stats = [
-  { value: "50+", label: "Years Experience" },
-  { value: "3", label: "Specialist Brands" },
-  { value: "1000s", label: "Projects Completed" },
-  { value: "5-Year", label: "Workmanship Guarantee" },
-];
-
-const features = [
-  {
-    title: "Trusted Since 1972",
-    desc: "Over five decades of trade excellence in Queensland.",
-  },
-  {
-    title: "5-Year Workmanship Guarantee",
-    desc: "Industry-leading warranty on all installations.",
-  },
-  {
-    title: "ISO-Aligned Compliance",
-    desc: "Rigorous quality and safety management systems.",
-  },
-  {
-    title: "End-to-End Service",
-    desc: "From design and install to ongoing maintenance.",
-  },
-  {
-    title: "Australian Owned & Operated",
-    desc: "Proudly local, serving QLD and NSW.",
-  },
-  {
-    title: "Veteran-Owned Business",
-    desc: "Built on discipline, integrity and service.",
-  },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getPageContent("/", HOME_DEFAULT);
+  return {
+    title: { absolute: c.metaTitle },
+    description: c.metaDescription,
+    alternates: { canonical: "https://hvacrgroup.com.au" },
+    openGraph: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+      url: "https://hvacrgroup.com.au",
+    },
+    twitter: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+    },
+  };
+}
 
 function HeroWordReveal({ text }: { text: string }) {
   const words = text.split(" ");
@@ -120,6 +83,7 @@ const jsonLd = {
 
 export default async function HomePage() {
   const supabase = await createClient();
+  const c = await getPageContent("/", HOME_DEFAULT);
 
   const [{ data: faqsData }, { data: brandsData }, { data: industriesData }] =
     await Promise.all([
@@ -166,25 +130,22 @@ export default async function HomePage() {
 
         <div className="container-main relative z-10 flex-1 flex items-center py-12 sm:py-16 lg:py-20 lg:pb-44">
           <div className="w-full">
-            <p className="hero-eyebrow mb-4 sm:mb-6">
-              Trusted Trade Services Since 1972
-            </p>
+            <p className="hero-eyebrow mb-4 sm:mb-6">{c.heroEyebrow}</p>
             <h1 className="font-display font-extrabold text-primary-foreground text-[32px] sm:text-[40px] md:text-[56px] lg:text-18 leading-[1.1] max-w-200 mb-4 sm:mb-6">
-              <HeroWordReveal text="Queensland's Most Trusted Refrigeration & Climate Control Group" />
+              <HeroWordReveal text={c.heroTitle} />
             </h1>
             <p className="text-primary-foreground/80 font-body text-base sm:text-lg md:text-xl max-w-150 mb-8 sm:mb-10 leading-relaxed">
-              Three specialist brands. One group. Serving commercial,
-              industrial, healthcare and hospitality clients across QLD and NSW.
+              {c.heroSubtitle}
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
-              <Link href="/brands" className="btn-primary w-full sm:w-auto">
-                Explore Our Brands
+              <Link href={c.heroPrimaryHref} className="btn-primary w-full sm:w-auto">
+                {c.heroPrimaryLabel}
               </Link>
               <Link
-                href="/about"
+                href={c.heroSecondaryHref}
                 className="btn-outline-white w-full sm:w-auto"
               >
-                About Us
+                {c.heroSecondaryLabel}
               </Link>
             </div>
           </div>
@@ -193,13 +154,13 @@ export default async function HomePage() {
         <div className="relative z-10 lg:absolute lg:bottom-0 lg:left-0 lg:right-0">
           <div className="container-main">
             <div className="bg-card rounded-t-xl grid grid-cols-2 lg:grid-cols-4 shadow-(--shadow-card)">
-              {stats.map((stat, i) => (
+              {c.stats.map((stat, i) => (
                 <div
                   key={i}
                   className={`p-4 sm:p-6 md:p-8 text-center border-border ${
                     i < 2 ? "border-b lg:border-b-0" : ""
                   } ${i % 2 === 0 ? "border-r lg:border-r" : ""} ${
-                    i === stats.length - 1 ? "lg:border-r-0" : ""
+                    i === c.stats.length - 1 ? "lg:border-r-0" : ""
                   }`}
                 >
                   <span className="stat-number text-xl sm:text-2xl md:text-4xl block mb-1">
@@ -220,12 +181,9 @@ export default async function HomePage() {
         <section className="section-padding bg-surface-alt">
           <div className="container-main">
             <AnimatedSection className="text-center mb-10 sm:mb-12 md:mb-16">
-              <h2 className="section-heading mb-4">
-                Three Brands. One Standard of Excellence.
-              </h2>
+              <h2 className="section-heading mb-4">{c.brandsHeading}</h2>
               <p className="text-muted-foreground font-body text-base sm:text-lg max-w-162.5 mx-auto">
-                Each brand is a specialist — united by HVACR Group&apos;s
-                commitment to quality, compliance, and client relationships.
+                {c.brandsIntro}
               </p>
             </AnimatedSection>
 
@@ -279,7 +237,7 @@ export default async function HomePage() {
           <div className="container-main">
             <AnimatedSection className="text-center mb-10 sm:mb-12 md:mb-16">
               <h2 className="font-display font-bold text-primary-foreground text-2xl sm:text-[28px] md:text-[36px] lg:text-[44px] mb-4">
-                Industries We Serve
+                {c.industriesHeading}
               </h2>
             </AnimatedSection>
 
@@ -309,16 +267,14 @@ export default async function HomePage() {
         <div className="container-main">
           <div className="grid lg:grid-cols-12 gap-8 md:gap-12 items-start">
             <AnimatedSection className="lg:col-span-5">
-              <h2 className="font-display font-bold text-charcoal text-[28px] sm:text-[32px] md:text-[44px] lg:text-[52px] leading-tight">
-                Why Choose
-                <br />
-                HVACR Group?
+              <h2 className="font-display font-bold text-charcoal text-[28px] sm:text-[32px] md:text-[44px] lg:text-[52px] leading-tight whitespace-pre-line">
+                {c.whyHeading}
               </h2>
               <div className="w-16 h-1 bg-accent mt-4 sm:mt-6" />
             </AnimatedSection>
 
             <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5 sm:gap-6">
-              {features.map((feat, i) => (
+              {c.features.map((feat, i) => (
                 <AnimatedSection key={feat.title} delay={i * 0.06}>
                   <div className="flex items-start gap-3">
                     <CheckCircle className="w-5 h-5 text-accent mt-1 shrink-0" />
@@ -343,11 +299,9 @@ export default async function HomePage() {
         <section className="section-padding bg-surface-alt">
           <div className="container-main">
             <AnimatedSection className="text-center mb-10 sm:mb-12">
-              <h2 className="section-heading mb-4">
-                Frequently Asked Questions
-              </h2>
+              <h2 className="section-heading mb-4">{c.faqHeading}</h2>
               <p className="text-muted-foreground font-body text-base sm:text-lg max-w-150 mx-auto">
-                Common questions about our services, brands, and how we work.
+                {c.faqIntro}
               </p>
             </AnimatedSection>
             <div className="max-w-3xl mx-auto">
@@ -363,24 +317,23 @@ export default async function HomePage() {
         <div className="container-main section-padding text-center relative z-10">
           <AnimatedSection>
             <h2 className="font-display font-bold text-primary-foreground text-2xl sm:text-[28px] md:text-[36px] lg:text-[40px] mb-4">
-              Ready to speak with a specialist?
+              {c.ctaHeading}
             </h2>
             <p className="text-primary-foreground/70 font-body text-base sm:text-lg mb-6 sm:mb-8 max-w-125 mx-auto">
-              Our team is ready to help with refrigeration, air conditioning, or
-              cold room solutions.
+              {c.ctaSubtitle}
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4">
               <a
-                href="tel:1300227600"
+                href={c.ctaPhoneHref}
                 className="btn-primary gap-2 w-full sm:w-auto"
               >
-                <Phone className="w-4 h-4" /> Call 1300 227 600
+                <Phone className="w-4 h-4" /> {c.ctaPhoneLabel}
               </a>
               <Link
-                href="/contact"
+                href={c.ctaSecondaryHref}
                 className="btn-outline-white w-full sm:w-auto"
               >
-                Send an Enquiry
+                {c.ctaSecondaryLabel}
               </Link>
             </div>
           </AnimatedSection>

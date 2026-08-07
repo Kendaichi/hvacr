@@ -5,6 +5,8 @@ import { CheckCircle } from "lucide-react";
 import AnimatedSection from "@/components/AnimatedSection";
 import { createClient } from "@/lib/supabase/server";
 import { getIcon } from "@/lib/icons";
+import { getPageContent } from "@/lib/content/page-content.server";
+import { BRANDS_DEFAULT } from "@/lib/content/registry";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -51,26 +53,27 @@ const jsonLd = {
   ],
 };
 
-export const metadata: Metadata = {
-  title: "Our Brands | Acro Refrigeration, Shelair & Koolacube",
-  description:
-    "Discover HVACR Group's three specialist brands: Acro Refrigeration, Shelair air conditioning, and Koolacube relocatable cold rooms. Trusted across QLD and NSW.",
-  alternates: { canonical: "https://hvacrgroup.com.au/brands" },
-  openGraph: {
-    title: "Our Brands | Acro Refrigeration, Shelair & Koolacube",
-    description:
-      "Discover HVACR Group's three specialist brands: Acro Refrigeration, Shelair air conditioning, and Koolacube relocatable cold rooms. Trusted across QLD and NSW.",
-    url: "https://hvacrgroup.com.au/brands",
-  },
-  twitter: {
-    title: "Our Brands | Acro Refrigeration, Shelair & Koolacube",
-    description:
-      "Discover HVACR Group's three specialist brands: Acro Refrigeration, Shelair air conditioning, and Koolacube relocatable cold rooms. Trusted across QLD and NSW.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getPageContent("/brands", BRANDS_DEFAULT);
+  return {
+    title: c.metaTitle,
+    description: c.metaDescription,
+    alternates: { canonical: "https://hvacrgroup.com.au/brands" },
+    openGraph: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+      url: "https://hvacrgroup.com.au/brands",
+    },
+    twitter: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+    },
+  };
+}
 
 export default async function BrandsPage() {
   const supabase = await createClient();
+  const c = await getPageContent("/brands", BRANDS_DEFAULT);
   const { data } = await supabase
     .from("brands")
     .select(
@@ -90,14 +93,14 @@ export default async function BrandsPage() {
 
       <section className="bg-navy diagonal-texture -mt-18 pt-26 sm:pt-32 md:pt-43 pb-14 sm:pb-16 md:pb-20 lg:pb-25">
         <div className="container-main">
-          <p className="hero-eyebrow mb-3 sm:mb-4">See where we Excel</p>
+          <p className="hero-eyebrow mb-3 sm:mb-4">{c.heroEyebrow}</p>
           <h1 className="font-display font-extrabold text-primary-foreground text-[32px] sm:text-[40px] md:text-[56px] leading-tight mb-4">
-            Our Brand{" "}
-            <span className="border-b-4 border-accent pb-1">Portfolio</span>.
+            {c.heroPrefix}
+            <span className="border-b-4 border-accent pb-1">{c.heroAccent}</span>
+            {c.heroSuffix}
           </h1>
           <p className="text-primary-foreground/70 font-body text-base sm:text-lg max-w-137.5">
-            Three specialist brands, each a leader in their field — united by
-            HVACR Group&apos;s commitment to excellence.
+            {c.heroSubtitle}
           </p>
         </div>
       </section>

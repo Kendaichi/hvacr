@@ -56,6 +56,7 @@ export const PERMISSION_PRESETS: Record<
 
 export const PATH_PERMISSION_MAP: Record<string, PermissionKey | "admin_only"> = {
   "/admin/home": "home",
+  "/admin/pages": "home",
   "/admin/brands": "brands",
   "/admin/industries": "industries",
   "/admin/services": "services",

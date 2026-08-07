@@ -3,24 +3,26 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import AnimatedSection from "@/components/AnimatedSection";
 import ContactForm from "./ContactForm";
 import { createClient } from "@/lib/supabase/server";
+import { getPageContent } from "@/lib/content/page-content.server";
+import { CONTACT_DEFAULT } from "@/lib/content/registry";
 
-export const metadata: Metadata = {
-  title: "Contact HVACR Group | 1300 227 600 | Kelvin Grove QLD",
-  description:
-    "Get in touch with HVACR Group for refrigeration, air conditioning and cold room enquiries. Call 1300 227 600 or visit us in Kelvin Grove, Brisbane.",
-  alternates: { canonical: "https://hvacrgroup.com.au/contact" },
-  openGraph: {
-    title: "Contact HVACR Group | 1300 227 600 | Kelvin Grove QLD",
-    description:
-      "Get in touch with HVACR Group for refrigeration, air conditioning and cold room enquiries. Call 1300 227 600 or visit us in Kelvin Grove, Brisbane.",
-    url: "https://hvacrgroup.com.au/contact",
-  },
-  twitter: {
-    title: "Contact HVACR Group | 1300 227 600 | Kelvin Grove QLD",
-    description:
-      "Get in touch with HVACR Group for refrigeration, air conditioning and cold room enquiries. Call 1300 227 600 or visit us in Kelvin Grove, Brisbane.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getPageContent("/contact", CONTACT_DEFAULT);
+  return {
+    title: c.metaTitle,
+    description: c.metaDescription,
+    alternates: { canonical: "https://hvacrgroup.com.au/contact" },
+    openGraph: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+      url: "https://hvacrgroup.com.au/contact",
+    },
+    twitter: {
+      title: c.metaTitle,
+      description: c.metaDescription,
+    },
+  };
+}
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -68,6 +70,8 @@ export default async function ContactPage() {
   const settings: Record<string, string> = {};
   for (const row of data ?? []) settings[row.key] = row.value;
 
+  const c = await getPageContent("/contact", CONTACT_DEFAULT);
+
   const phone = settings.contact_phone || "1300 227 600";
   const email = settings.contact_email || "info@hvacrgroup.com.au";
   const address = settings.contact_address || "Kelvin Grove, QLD 4059";
@@ -83,13 +87,14 @@ export default async function ContactPage() {
 
       <section className="bg-navy diagonal-texture -mt-18 pt-26 sm:pt-32 md:pt-43 pb-14 sm:pb-16 md:pb-20 lg:pb-25">
         <div className="container-main">
-          <p className="hero-eyebrow mb-3 sm:mb-4">Got any more questions?</p>
+          <p className="hero-eyebrow mb-3 sm:mb-4">{c.heroEyebrow}</p>
           <h1 className="font-display font-extrabold text-primary-foreground text-[32px] sm:text-[40px] md:text-[56px] leading-tight mb-4">
-            <span className="border-b-4 border-accent pb-1">Contact</span> Us.
+            {c.heroPrefix}
+            <span className="border-b-4 border-accent pb-1">{c.heroAccent}</span>
+            {c.heroSuffix}
           </h1>
           <p className="text-primary-foreground/70 font-body text-base sm:text-lg max-w-137.5">
-            We&apos;d love to hear from you. Reach out for a quote, enquiry, or
-            to discuss your project.
+            {c.heroSubtitle}
           </p>
         </div>
       </section>
@@ -98,14 +103,14 @@ export default async function ContactPage() {
         <div className="container-main">
           <div className="grid lg:grid-cols-12 gap-8 md:gap-12">
             <AnimatedSection className="lg:col-span-7">
-              <h2 className="section-heading mb-6 sm:mb-8">Get in Touch</h2>
+              <h2 className="section-heading mb-6 sm:mb-8">{c.formHeading}</h2>
               <ContactForm />
             </AnimatedSection>
 
             <AnimatedSection className="lg:col-span-5" delay={0.15}>
               <div className="bg-navy diagonal-texture rounded-2xl p-6 sm:p-8 text-primary-foreground">
                 <h3 className="font-display font-bold text-lg sm:text-xl mb-5 sm:mb-6">
-                  Contact Details
+                  {c.detailsHeading}
                 </h3>
                 <address className="not-italic space-y-5">
                   <div className="flex items-start gap-3">
@@ -148,8 +153,7 @@ export default async function ContactPage() {
                 </div>
 
                 <p className="text-primary-foreground/50 font-body text-xs mt-6">
-                  For brand-specific enquiries, please select the relevant
-                  option in the enquiry form.
+                  {c.note}
                 </p>
               </div>
             </AnimatedSection>
