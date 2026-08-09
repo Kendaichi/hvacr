@@ -1,0 +1,1 @@
+const b=document.querySelector('.menu-toggle'),h=document.querySelector('.site-header');if(b){b.addEventListener('click',()=>{const o=h.classList.toggle('open');b.setAttribute('aria-expanded',String(o));});document.querySelectorAll('.mainnav a').forEach(a=>a.addEventListener('click',()=>h.classList.remove('open')));}

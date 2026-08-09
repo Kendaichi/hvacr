@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.hvacrgroup.com.au/sitemap.xml
