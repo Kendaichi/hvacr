@@ -1,0 +1,9 @@
+{
+  "name": "hvacr-group-website",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build-site.mjs"
+  }
+}
