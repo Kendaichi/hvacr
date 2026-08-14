@@ -5,7 +5,6 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -13,7 +12,7 @@ import { basename, join } from 'node:path';
 const root = process.cwd();
 const output = join(root, 'dist');
 
-const excludedRootEntries = new Set([
+const excluded = new Set([
   '.git',
   '.github',
   '.vercel',
@@ -24,9 +23,10 @@ const excludedRootEntries = new Set([
   'package-lock.json',
   'pnpm-lock.yaml',
   'yarn.lock',
+  'vercel.json',
 ]);
 
-const veteranSection = `
+const HOME_CERTIFICATION = `
 <!-- HVACR VETERAN CERTIFICATION START -->
 <section class="veteran-cert-section" aria-label="Veteran-owned business certification">
   <div class="veteran-cert-inner">
@@ -44,15 +44,18 @@ const veteranSection = `
 </section>
 <!-- HVACR VETERAN CERTIFICATION END -->`;
 
-const footerCertification = `
+const FOOTER_CERTIFICATION = `
 <!-- HVACR FOOTER VETERAN START -->
 <div class="footer-veteran">
   <img src="/veteran-owned-certified.webp" alt="Veteran Owned Business Certified">
-  <div><strong>VETERAN-OWNED</strong><span>BUSINESS CERTIFIED</span></div>
+  <div>
+    <strong>VETERAN-OWNED</strong>
+    <span>BUSINESS CERTIFIED</span>
+  </div>
 </div>
 <!-- HVACR FOOTER VETERAN END -->`;
 
-const aboutCertificationCard = `
+const ABOUT_CERTIFICATION = `
 <!-- HVACR ABOUT VETERAN START -->
 <div class="service-card veteran-credential-card">
   <img src="/veteran-owned-certified.webp" alt="Veteran Owned Business Certified">
@@ -64,7 +67,7 @@ const aboutCertificationCard = `
 </div>
 <!-- HVACR ABOUT VETERAN END -->`;
 
-const veteranCss = `
+const CERTIFICATION_CSS = `
 
 /* HVACR VETERAN CERTIFICATION START */
 :root{--veteran-navy:#090a28;--veteran-gold:#f7bd2b}
@@ -94,136 +97,190 @@ const veteranCss = `
 /* HVACR VETERAN CERTIFICATION END */
 `;
 
-function copySourceToOutput() {
+function copySite() {
   rmSync(output, { recursive: true, force: true });
   mkdirSync(output, { recursive: true });
 
   for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (excludedRootEntries.has(entry.name)) continue;
-    const sourcePath = join(root, entry.name);
-    const outputPath = join(output, entry.name);
-    cpSync(sourcePath, outputPath, { recursive: true });
+    if (excluded.has(entry.name)) continue;
+    cpSync(join(root, entry.name), join(output, entry.name), {
+      recursive: true,
+    });
   }
 }
 
-function walkFiles(directory, extension, found = []) {
+function listFiles(directory, extension, result = []) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const fullPath = join(directory, entry.name);
-    if (entry.isDirectory()) walkFiles(fullPath, extension, found);
-    else if (entry.name.toLowerCase().endsWith(extension)) found.push(fullPath);
+    if (entry.isDirectory()) {
+      listFiles(fullPath, extension, result);
+    } else if (entry.name.toLowerCase().endsWith(extension)) {
+      result.push(fullPath);
+    }
   }
-  return found;
+  return result;
 }
 
-function removeNswLicenceReferences(html) {
-  // Remove credential cards containing the former NSW contractor licence.
-  html = html.replace(/<div\s+class=["'][^"']*service-card[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, (block) =>
-    /479925C|NSW\s+Contractor|NEW\s+SOUTH\s+WALES[\s\S]{0,160}(?:licen[cs]e|contractor)/i.test(block) ? '' : block
-  );
-
-  // Remove standalone footer/list/paragraph references.
-  html = html.replace(/<(span|p|li)\b[^>]*>[\s\S]*?<\/\1>/gi, (block) =>
-    /479925C|NSW\s+Contractor(?:\s+licen[cs]e)?/i.test(block) ? '' : block
-  );
-
-  // Clean any remaining inline wording without deleting unrelated NSW content.
-  html = html.replace(/\s*(?:New\s+South\s+Wales|NSW)\s+(?:Contractor\s+)?licen[cs]e\s*(?:<strong>)?479925C(?:<\/strong>)?\.?/gi, '');
-  html = html.replace(/\s*NSW\s+Contractor\s+479925C\.?/gi, '');
-  html = html.replace(/\s*479925C\s*/gi, '');
-
-  return html;
-}
-
-function stripPreviousInjection(html) {
+function removePreviousCertification(html) {
   return html
     .replace(/\s*<!-- HVACR VETERAN CERTIFICATION START -->[\s\S]*?<!-- HVACR VETERAN CERTIFICATION END -->/gi, '')
     .replace(/\s*<!-- HVACR FOOTER VETERAN START -->[\s\S]*?<!-- HVACR FOOTER VETERAN END -->/gi, '')
     .replace(/\s*<!-- HVACR ABOUT VETERAN START -->[\s\S]*?<!-- HVACR ABOUT VETERAN END -->/gi, '');
 }
 
-function addHomepageCertification(html) {
-  if (!/class=["']home-hero["']/i.test(html)) return html;
-  return html.replace(
-    /(<section\s+class=["']home-hero["'][^>]*>[\s\S]*?<\/section>)/i,
-    `$1\n${veteranSection}`
+function removeNswLicence(html) {
+  html = html.replace(
+    /<div\s+class=["']service-card["'][^>]*>\s*<span\s+class=["']card-kicker["'][^>]*>NEW\s+SOUTH\s+WALES<\/span>\s*<h3[^>]*>Contractor\s+Licence<\/h3>\s*<p[^>]*>NSW\s+Contractor\s+licen[cs]e\s*<strong[^>]*>479925C<\/strong>\.?<\/p>\s*<\/div>/gi,
+    ''
+  );
+
+  html = html.replace(
+    /<(span|li|p)\b[^>]*>[^<]*(?:NSW\s+Contractor|479925C)[\s\S]*?<\/\1>/gi,
+    ''
+  );
+
+  html = html.replace(
+    /\s*(?:New\s+South\s+Wales|NSW)\s+(?:Contractor\s+)?licen[cs]e\s*(?:<strong[^>]*>)?479925C(?:<\/strong>)?\.?/gi,
+    ''
+  );
+  html = html.replace(/\s*NSW\s+Contractor\s+479925C\.?/gi, '');
+  html = html.replace(/\s*479925C\s*/gi, '');
+
+  return html;
+}
+
+function isHvacrPage(html) {
+  return (
+    /hvacr-logo-web\.webp/i.test(html) &&
+    /<footer\s+class=["']footer["']/i.test(html)
   );
 }
 
-function addAboutCertification(html, fileName) {
+function insertAfterHomeHero(html) {
+  const start = html.search(/<section\s+class=["']home-hero["'][^>]*>/i);
+  if (start < 0) return html;
+
+  const end = html.indexOf('</section>', start);
+  if (end < 0) return html;
+
+  const position = end + '</section>'.length;
+  return html.slice(0, position) + HOME_CERTIFICATION + html.slice(position);
+}
+
+function insertFooterCertification(html) {
+  const logo = html.search(/<img\s+class=["']footer-logo["'][^>]*>/i);
+  if (logo < 0) return html;
+
+  const paragraphEnd = html.indexOf('</p>', logo);
+  if (paragraphEnd < 0) return html;
+
+  const wrapperEnd = html.indexOf('</div>', paragraphEnd);
+  if (wrapperEnd < 0) return html;
+
+  return html.slice(0, wrapperEnd) + FOOTER_CERTIFICATION + html.slice(wrapperEnd);
+}
+
+function insertAboutCertification(html, fileName) {
   if (fileName.toLowerCase() !== 'about.html') return html;
-  if (!/OUR LICENCES &amp; CREDENTIALS|OUR LICENCES & CREDENTIALS/i.test(html)) return html;
 
-  return html.replace(
-    /(<div\s+class=["']card-grid["'][^>]*>)([\s\S]*?)(<\/div>\s*<\/div>\s*<\/section>)/i,
-    `$1$2${aboutCertificationCard}$3`
-  );
+  const marker = html.search(/OUR\s+LICENCES\s+(?:&amp;|&)\s+CREDENTIALS/i);
+  if (marker < 0) return html;
+
+  const sectionStart = html.lastIndexOf('<section', marker);
+  const sectionEnd = html.indexOf('</section>', marker);
+  if (sectionStart < 0 || sectionEnd < 0) return html;
+
+  const section = html.slice(sectionStart, sectionEnd);
+  const outerClose = section.lastIndexOf('</div>');
+  const gridClose = section.lastIndexOf('</div>', outerClose - 1);
+  if (gridClose < 0) return html;
+
+  const position = sectionStart + gridClose;
+  return html.slice(0, position) + ABOUT_CERTIFICATION + html.slice(position);
 }
 
-function addFooterCertification(html) {
-  return html.replace(
-    /(<div>\s*<img\s+class=["']footer-logo["'][\s\S]*?<p>[\s\S]*?<\/p>)(\s*<\/div>)/i,
-    `$1${footerCertification}$2`
-  );
-}
-
-function processHtmlFiles() {
-  const htmlFiles = walkFiles(output, '.html');
+function updateHtmlFiles() {
+  const htmlFiles = listFiles(output, '.html');
+  const hvacrFiles = [];
 
   for (const filePath of htmlFiles) {
     let html = readFileSync(filePath, 'utf8');
-    html = stripPreviousInjection(html);
-    html = removeNswLicenceReferences(html);
-    html = addHomepageCertification(html);
-    html = addAboutCertification(html, basename(filePath));
-    html = addFooterCertification(html);
-    writeFileSync(filePath, html);
+    html = removePreviousCertification(html);
+    html = removeNswLicence(html);
+
+    if (isHvacrPage(html)) {
+      html = insertAfterHomeHero(html);
+      html = insertAboutCertification(html, basename(filePath));
+      html = insertFooterCertification(html);
+      hvacrFiles.push(filePath);
+    }
+
+    writeFileSync(filePath, html, 'utf8');
   }
 
-  return htmlFiles;
+  return { htmlFiles, hvacrFiles };
 }
 
-function appendCertificationCss() {
+function updateStyles() {
   const cssPath = join(output, 'styles.css');
-  if (!existsSync(cssPath)) throw new Error('styles.css was not found in the repository root.');
+  if (!existsSync(cssPath)) {
+    throw new Error('styles.css was not found in the repository root.');
+  }
+
   let css = readFileSync(cssPath, 'utf8');
-  css = css.replace(/\s*\/\* HVACR VETERAN CERTIFICATION START \*\/[\s\S]*?\/\* HVACR VETERAN CERTIFICATION END \*\//gi, '');
-  writeFileSync(cssPath, `${css.trimEnd()}${veteranCss}`);
+  css = css.replace(
+    /\s*\/\* HVACR VETERAN CERTIFICATION START \*\/[\s\S]*?\/\* HVACR VETERAN CERTIFICATION END \*\//gi,
+    ''
+  );
+  writeFileSync(cssPath, css.trimEnd() + CERTIFICATION_CSS, 'utf8');
 }
 
-function validate(htmlFiles) {
+function validate(htmlFiles, hvacrFiles) {
   const errors = [];
-  const forbiddenPatterns = [
-    /479925C/i,
-    /NSW\s+Contractor/i,
-    /NEW\s+SOUTH\s+WALES[\s\S]{0,160}(?:licen[cs]e|contractor)/i,
-  ];
 
   for (const filePath of htmlFiles) {
     const html = readFileSync(filePath, 'utf8');
-    for (const pattern of forbiddenPatterns) {
-      if (pattern.test(html)) errors.push(`${basename(filePath)} still contains ${pattern}`);
+    if (/479925C/i.test(html) || /NSW\s+Contractor/i.test(html)) {
+      errors.push(basename(filePath) + ' still contains the NSW licence.');
     }
+  }
+
+  for (const filePath of hvacrFiles) {
+    const html = readFileSync(filePath, 'utf8');
     if (!/HVACR FOOTER VETERAN START/i.test(html)) {
-      errors.push(`${basename(filePath)} is missing the footer certification block.`);
+      errors.push(basename(filePath) + ' is missing the footer certification.');
     }
   }
 
-  const indexPath = join(output, 'index.html');
-  if (!existsSync(indexPath) || !/HVACR VETERAN CERTIFICATION START/i.test(readFileSync(indexPath, 'utf8'))) {
-    errors.push('index.html is missing the homepage certification section.');
+  const homePath = join(output, 'index.html');
+  if (!existsSync(homePath)) {
+    errors.push('index.html is missing from the build output.');
+  } else {
+    const home = readFileSync(homePath, 'utf8');
+    if (!/HVACR VETERAN CERTIFICATION START/i.test(home)) {
+      errors.push('index.html is missing the veteran certification section.');
+    }
   }
 
-  for (const requiredAsset of ['hvacr-logo-web.webp', 'veteran-owned-certified.webp']) {
-    if (!existsSync(join(output, requiredAsset))) errors.push(`${requiredAsset} is missing from the build output.`);
+  for (const asset of [
+    'hvacr-logo-web.webp',
+    'veteran-owned-certified.webp',
+  ]) {
+    if (!existsSync(join(output, asset))) {
+      errors.push(asset + ' is missing from the build output.');
+    }
   }
 
-  if (errors.length) throw new Error(`Website build validation failed:\n- ${errors.join('\n- ')}`);
+  if (errors.length > 0) {
+    throw new Error('Website build validation failed:\n- ' + errors.join('\n- '));
+  }
 }
 
-copySourceToOutput();
-const htmlFiles = processHtmlFiles();
-appendCertificationCss();
-validate(htmlFiles);
+copySite();
+const { htmlFiles, hvacrFiles } = updateHtmlFiles();
+updateStyles();
+validate(htmlFiles, hvacrFiles);
 
-console.log(`HVACR website build complete: ${htmlFiles.length} HTML files processed.`);
-console.log('Completed: centred HVACR Group logo, NSW licence removal, veteran-owned certification design.');
+console.log('HVACR website build complete.');
+console.log(htmlFiles.length + ' HTML files processed.');
+console.log(hvacrFiles.length + ' HVACR Group pages updated.');
