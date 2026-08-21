@@ -1,0 +1,2 @@
+Upload build-site.mjs to the root of acro-shelair/hvacr, replacing the existing build-site.mjs, then commit to main.
+Vercel will rebuild automatically. This version adds the Commercial Electrical blog category to /blog and adds all six new electrical blog URLs to sitemap.xml on every build.

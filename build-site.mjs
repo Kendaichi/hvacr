@@ -201,6 +201,18 @@ function insertAboutCertification(html, fileName) {
   return html.slice(0, position) + ABOUT_CERTIFICATION + html.slice(position);
 }
 
+
+const ELECTRICAL_BLOG_SECTION = `<section class="blog-category" id="commercial-electrical"><h2>Commercial Electrical</h2><div class="blog-grid"><a class="blog-card" href="/blog-commercial-electrical-maintenance-checklist"><span class="card-kicker">COMMERCIAL ELECTRICAL</span><h3>Commercial electrical maintenance checklist</h3><p>A practical commercial electrical maintenance checklist covering switchboards, circuits, lighting, outlets, isolators, equipment connections, fault history and planned upgrades.</p><b>Read article →</b></a><a class="blog-card" href="/blog-commercial-switchboard-upgrade-signs"><span class="card-kicker">COMMERCIAL ELECTRICAL</span><h3>Signs a commercial switchboard may need upgrading</h3><p>Know when a commercial switchboard should be reviewed for upgrade, including recurring faults, obsolete components, heat, capacity changes, poor labelling and repeated alterations.</p><b>Read article →</b></a><a class="blog-card" href="/blog-commercial-electrical-fault-finding"><span class="card-kicker">COMMERCIAL ELECTRICAL</span><h3>Commercial electrical fault finding: what good diagnosis looks like</h3><p>A practical guide to commercial electrical fault finding, including recurring trips, intermittent faults, evidence capture, isolation, root cause and repair decisions.</p><b>Read article →</b></a><a class="blog-card" href="/blog-commercial-lighting-maintenance-upgrades"><span class="card-kicker">COMMERCIAL ELECTRICAL</span><h3>Commercial lighting: repair, maintain or upgrade?</h3><p>Decide whether to repair, maintain or upgrade commercial lighting using failure frequency, light quality, energy use, parts support, operating hours and access costs.</p><b>Read article →</b></a><a class="blog-card" href="/blog-electrical-requirements-hvac-refrigeration-installations"><span class="card-kicker">COMMERCIAL ELECTRICAL</span><h3>Electrical planning for commercial HVAC and refrigeration installations</h3><p>Plan the electrical side of commercial HVAC and refrigeration installations early, covering supply, circuits, isolation, controls, access, shutdowns and commissioning.</p><b>Read article →</b></a><a class="blog-card" href="/blog-multi-site-electrical-maintenance-strategy"><span class="card-kicker">COMMERCIAL ELECTRICAL</span><h3>How to build a multi-site commercial electrical maintenance strategy</h3><p>Build a practical multi-site electrical maintenance strategy using common asset data, fault history, service standards, priorities, reporting and planned capital works.</p><b>Read article →</b></a></div></section>`;
+
+const ELECTRICAL_BLOG_URLS = [
+  'https://www.hvacrgroup.com.au/blog-commercial-electrical-maintenance-checklist',
+  'https://www.hvacrgroup.com.au/blog-commercial-switchboard-upgrade-signs',
+  'https://www.hvacrgroup.com.au/blog-commercial-electrical-fault-finding',
+  'https://www.hvacrgroup.com.au/blog-commercial-lighting-maintenance-upgrades',
+  'https://www.hvacrgroup.com.au/blog-electrical-requirements-hvac-refrigeration-installations',
+  'https://www.hvacrgroup.com.au/blog-multi-site-electrical-maintenance-strategy',
+];
+
 function updateFooter(html) {
   html = html.replace(
     /<div><h3>Services<\/h3><a href="\/commercial-refrigeration(?:\.html)?">Refrigeration<\/a><a href="\/commercial-air-conditioning(?:\.html)?">Air Conditioning<\/a><a href="\/beer-glycol-systems(?:\.html)?">Beer (?:&|&amp;) Glycol<\/a><a href="\/preventative-maintenance(?:\.html)?">Preventative Maintenance<\/a><\/div>/gi,
@@ -279,6 +291,37 @@ function updateServicesPage(html, fileName) {
   return html;
 }
 
+
+function updateBlogIndex(html, fileName) {
+  if (fileName.toLowerCase() !== 'blog.html') return html;
+
+  html = html.replace(
+    /Commercial refrigeration, HVAC, cold-room, beer-system and facilities-management articles for South East Queensland operators\./gi,
+    'Commercial refrigeration, HVAC, commercial electrical, cold-room, beer-system and facilities-management articles for South East Queensland operators.'
+  );
+
+  html = html.replace(
+    /Thirty detailed articles covering refrigeration, air conditioning, cold rooms, beer systems, maintenance strategy and multi-site asset planning\./gi,
+    'Thirty-six detailed articles covering refrigeration, air conditioning, commercial electrical, cold rooms, beer systems, maintenance strategy and multi-site asset planning.'
+  );
+
+  if (!/href=["']#commercial-electrical["']/i.test(html)) {
+    html = html.replace(
+      /(<a href=["']#commercial-hvac["']>Commercial HVAC<\/a>)(<a href=["']#contractor-strategy["']>Contractor Strategy<\/a>)/i,
+      '$1<a href="#commercial-electrical">Commercial Electrical</a>$2'
+    );
+  }
+
+  if (!/id=["']commercial-electrical["']/i.test(html)) {
+    html = html.replace(
+      /(<section class=["']blog-category["'] id=["']contractor-strategy["']>)/i,
+      ELECTRICAL_BLOG_SECTION + '$1'
+    );
+  }
+
+  return html;
+}
+
 function updateElectricalBlog(html, fileName) {
   if (fileName.toLowerCase() !== 'blog-electrical-faults-hvac-refrigeration.html') return html;
 
@@ -318,6 +361,7 @@ function updateHtmlFiles() {
       html = updateFooter(html);
       html = updateHomePage(html, fileName);
       html = updateServicesPage(html, fileName);
+      html = updateBlogIndex(html, fileName);
       html = updateElectricalBlog(html, fileName);
       html = updateOneContractorBlog(html, fileName);
       html = insertAfterHomeHero(html);
@@ -347,6 +391,15 @@ function updateSitemap() {
       '</urlset>',
       '  <url><loc>https://www.hvacrgroup.com.au/commercial-electrical</loc></url>\n</urlset>'
     );
+  }
+
+  for (const url of ELECTRICAL_BLOG_URLS) {
+    if (!xml.includes(url)) {
+      xml = xml.replace(
+        '</urlset>',
+        `  <url><loc>${url}</loc></url>\n</urlset>`
+      );
+    }
   }
 
   writeFileSync(sitemapPath, xml, 'utf8');
@@ -404,6 +457,22 @@ function validate(htmlFiles, hvacrFiles) {
     errors.push('commercial-electrical.html is missing from the build output.');
   }
 
+  const blogPath = join(output, 'blog.html');
+  if (!existsSync(blogPath)) {
+    errors.push('blog.html is missing from the build output.');
+  } else {
+    const blog = readFileSync(blogPath, 'utf8');
+    if (!/id=["']commercial-electrical["']/i.test(blog)) {
+      errors.push('blog.html is missing the Commercial Electrical category.');
+    }
+    for (const url of ELECTRICAL_BLOG_URLS) {
+      const slug = url.split('/').pop();
+      if (!blog.includes(`/${slug}`)) {
+        errors.push(`blog.html is missing ${slug}.`);
+      }
+    }
+  }
+
   const sitemapPath = join(output, 'sitemap.xml');
   if (existsSync(sitemapPath)) {
     const sitemap = readFileSync(sitemapPath, 'utf8');
@@ -412,6 +481,11 @@ function validate(htmlFiles, hvacrFiles) {
     }
     if (sitemap.includes('https://www.hvacrgroup.com.au/electrical-support')) {
       errors.push('sitemap.xml still contains /electrical-support.');
+    }
+    for (const url of ELECTRICAL_BLOG_URLS) {
+      if (!sitemap.includes(url)) {
+        errors.push(`sitemap.xml is missing ${url}.`);
+      }
     }
   }
 
@@ -439,3 +513,4 @@ console.log('HVACR website build complete.');
 console.log(htmlFiles.length + ' HTML files processed.');
 console.log(hvacrFiles.length + ' HVACR Group pages updated.');
 console.log('Commercial Electrical positioning applied.');
+console.log('Electrical blog index and sitemap applied.');
