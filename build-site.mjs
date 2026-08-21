@@ -97,6 +97,8 @@ const CERTIFICATION_CSS = `
 /* HVACR VETERAN CERTIFICATION END */
 `;
 
+const FOOTER_SERVICES = `<div><h3>Services</h3><a href="/commercial-refrigeration">Refrigeration</a><a href="/commercial-air-conditioning">Air Conditioning</a><a href="/commercial-electrical">Electrical</a><a href="/beer-glycol-systems">Beer &amp; Glycol</a><a href="/preventative-maintenance">Preventative Maintenance</a></div>`;
+
 function copySite() {
   rmSync(output, { recursive: true, force: true });
   mkdirSync(output, { recursive: true });
@@ -199,18 +201,127 @@ function insertAboutCertification(html, fileName) {
   return html.slice(0, position) + ABOUT_CERTIFICATION + html.slice(position);
 }
 
+function updateFooter(html) {
+  html = html.replace(
+    /<div><h3>Services<\/h3><a href="\/commercial-refrigeration">Refrigeration<\/a><a href="\/commercial-air-conditioning">Air Conditioning<\/a><a href="\/beer-glycol-systems">Beer (?:&|&amp;) Glycol<\/a><a href="\/preventative-maintenance">Preventative Maintenance<\/a><\/div>/gi,
+    FOOTER_SERVICES
+  );
+
+  html = html.replace(
+    /One contractor for commercial refrigeration, air conditioning, beer systems, glycol, electrical support and cold-room solutions\./gi,
+    'One contractor for commercial refrigeration, air conditioning, commercial electrical, beer systems, glycol and cold-room solutions.'
+  );
+
+  return html;
+}
+
+function updateElectricalLinksAndLanguage(html) {
+  html = html.replace(/href=["']\/electrical-support["']/gi, 'href="/commercial-electrical"');
+
+  html = html.replace(
+    /HVACR Group coordinates commercial refrigeration, air conditioning, beer and glycol systems, electrical support and cold-room solutions across South East Queensland\./gi,
+    'HVACR Group coordinates commercial refrigeration, air conditioning, commercial electrical, beer and glycol systems and cold-room solutions across South East Queensland.'
+  );
+
+  html = html.replace(
+    /consolidating refrigeration, HVAC, beer systems and cold-room support/gi,
+    'consolidating refrigeration, HVAC, electrical, beer systems and cold-room support'
+  );
+
+  return html;
+}
+
+function updateHomePage(html, fileName) {
+  if (fileName.toLowerCase() !== 'index.html') return html;
+
+  html = html
+    .replace(
+      /<title>HVACR Group \| One Contractor for Refrigeration, HVAC, Beer Systems &amp; Cold Rooms<\/title>/i,
+      '<title>HVACR Group | Refrigeration, HVAC, Electrical &amp; Beer Systems</title>'
+    )
+    .replace(
+      /<meta property="og:title" content="HVACR Group \| One Contractor for Refrigeration, HVAC, Beer Systems & Cold Rooms">/i,
+      '<meta property="og:title" content="HVACR Group | Refrigeration, HVAC, Electrical & Beer Systems">'
+    )
+    .replace(
+      /<meta name="twitter:title" content="HVACR Group \| One Contractor for Refrigeration, HVAC, Beer Systems & Cold Rooms">/i,
+      '<meta name="twitter:title" content="HVACR Group | Refrigeration, HVAC, Electrical & Beer Systems">'
+    )
+    .replace(
+      /Commercial refrigeration\. Air conditioning\. Beer and glycol systems\. Electrical support\. Cold rooms\./gi,
+      'Commercial refrigeration. Air conditioning. Commercial electrical. Beer and glycol systems. Cold rooms.'
+    )
+    .replace(
+      /<div><strong>Need extra cold storage\?<\/strong><span>Call another supplier\.<\/span><\/div>/i,
+      '<div><strong>Power or lighting fault?</strong><span>Call an electrician.</span></div>'
+    )
+    .replace(
+      /<a class="service-card" href="\/commercial-electrical"><span class="card-kicker">SERVICE<\/span><h3>Electrical Support<\/h3><p>Electrical capability supporting refrigeration, HVAC and specialist commercial systems\.<\/p><b>View service →<\/b><\/a>/i,
+      '<a class="service-card" href="/commercial-electrical"><span class="card-kicker">SERVICE</span><h3>Commercial Electrical</h3><p>Repairs, fault finding, maintenance, lighting, switchboards, circuits, equipment connections and commercial electrical upgrades.</p><b>View service →</b></a>'
+    );
+
+  return html;
+}
+
+function updateServicesPage(html, fileName) {
+  if (fileName.toLowerCase() !== 'services.html') return html;
+
+  html = html
+    .replace(
+      /commercial refrigeration, HVAC, beer and glycol, electrical support, cold-room construction/gi,
+      'commercial refrigeration, HVAC, commercial electrical, beer and glycol, cold-room construction'
+    )
+    .replace(
+      /<a class="service-card" href="\/commercial-electrical"><span class="card-kicker">SERVICE<\/span><h3>Electrical Support<\/h3><p>Electrical capability supporting refrigeration, HVAC and specialist commercial systems\.<\/p><b>View service →<\/b><\/a>/i,
+      '<a class="service-card" href="/commercial-electrical"><span class="card-kicker">SERVICE</span><h3>Commercial Electrical</h3><p>Repairs, fault finding, maintenance, lighting, switchboards, circuits, equipment connections and commercial electrical upgrades.</p><b>View service →</b></a>'
+    );
+
+  return html;
+}
+
+function updateElectricalBlog(html, fileName) {
+  if (fileName.toLowerCase() !== 'blog-electrical-faults-hvac-refrigeration.html') return html;
+
+  html = html
+    .replace(
+      /HVACR Group coordinates specialist refrigeration, air-conditioning and supporting electrical capability through one relationship\./gi,
+      'HVACR Group provides commercial electrical services as a standalone capability and coordinates refrigeration and air-conditioning when systems overlap.'
+    )
+    .replace(/>View electrical support</gi, '>View commercial electrical<');
+
+  return html;
+}
+
+function updateOneContractorBlog(html, fileName) {
+  if (fileName.toLowerCase() !== 'blog-one-contractor-hvacr-model.html') return html;
+
+  html = html
+    .replace(/electrical support/gi, 'commercial electrical')
+    .replace(/supporting electrical work/gi, 'commercial electrical services');
+
+  return html;
+}
+
 function updateHtmlFiles() {
   const htmlFiles = listFiles(output, '.html');
   const hvacrFiles = [];
 
   for (const filePath of htmlFiles) {
     let html = readFileSync(filePath, 'utf8');
+    const fileName = basename(filePath);
+
     html = removePreviousCertification(html);
     html = removeNswLicence(html);
 
     if (isHvacrPage(html)) {
+      html = updateElectricalLinksAndLanguage(html);
+      html = updateFooter(html);
+      html = updateHomePage(html, fileName);
+      html = updateServicesPage(html, fileName);
+      html = updateElectricalBlog(html, fileName);
+      html = updateOneContractorBlog(html, fileName);
       html = insertAfterHomeHero(html);
-      html = insertAboutCertification(html, basename(filePath));
+      html = insertAboutCertification(html, fileName);
       html = insertFooterCertification(html);
       hvacrFiles.push(filePath);
     }
@@ -219,6 +330,26 @@ function updateHtmlFiles() {
   }
 
   return { htmlFiles, hvacrFiles };
+}
+
+function updateSitemap() {
+  const sitemapPath = join(output, 'sitemap.xml');
+  if (!existsSync(sitemapPath)) return;
+
+  let xml = readFileSync(sitemapPath, 'utf8');
+  xml = xml.replace(
+    'https://www.hvacrgroup.com.au/electrical-support',
+    'https://www.hvacrgroup.com.au/commercial-electrical'
+  );
+
+  if (!xml.includes('https://www.hvacrgroup.com.au/commercial-electrical')) {
+    xml = xml.replace(
+      '</urlset>',
+      '  <url><loc>https://www.hvacrgroup.com.au/commercial-electrical</loc></url>\n</urlset>'
+    );
+  }
+
+  writeFileSync(sitemapPath, xml, 'utf8');
 }
 
 function updateStyles() {
@@ -250,6 +381,9 @@ function validate(htmlFiles, hvacrFiles) {
     if (!/HVACR FOOTER VETERAN START/i.test(html)) {
       errors.push(basename(filePath) + ' is missing the footer certification.');
     }
+    if (!/href=["']\/commercial-electrical["']/i.test(html)) {
+      errors.push(basename(filePath) + ' is missing the Commercial Electrical footer/link.');
+    }
   }
 
   const homePath = join(output, 'index.html');
@@ -259,6 +393,25 @@ function validate(htmlFiles, hvacrFiles) {
     const home = readFileSync(homePath, 'utf8');
     if (!/HVACR VETERAN CERTIFICATION START/i.test(home)) {
       errors.push('index.html is missing the veteran certification section.');
+    }
+    if (!/Commercial Electrical/i.test(home)) {
+      errors.push('index.html is missing Commercial Electrical positioning.');
+    }
+  }
+
+  const electricalPath = join(output, 'commercial-electrical.html');
+  if (!existsSync(electricalPath)) {
+    errors.push('commercial-electrical.html is missing from the build output.');
+  }
+
+  const sitemapPath = join(output, 'sitemap.xml');
+  if (existsSync(sitemapPath)) {
+    const sitemap = readFileSync(sitemapPath, 'utf8');
+    if (!sitemap.includes('https://www.hvacrgroup.com.au/commercial-electrical')) {
+      errors.push('sitemap.xml is missing /commercial-electrical.');
+    }
+    if (sitemap.includes('https://www.hvacrgroup.com.au/electrical-support')) {
+      errors.push('sitemap.xml still contains /electrical-support.');
     }
   }
 
@@ -278,9 +431,11 @@ function validate(htmlFiles, hvacrFiles) {
 
 copySite();
 const { htmlFiles, hvacrFiles } = updateHtmlFiles();
+updateSitemap();
 updateStyles();
 validate(htmlFiles, hvacrFiles);
 
 console.log('HVACR website build complete.');
 console.log(htmlFiles.length + ' HTML files processed.');
 console.log(hvacrFiles.length + ' HVACR Group pages updated.');
+console.log('Commercial Electrical positioning applied.');
