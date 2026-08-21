@@ -203,7 +203,7 @@ function insertAboutCertification(html, fileName) {
 
 function updateFooter(html) {
   html = html.replace(
-    /<div><h3>Services<\/h3><a href="\/commercial-refrigeration">Refrigeration<\/a><a href="\/commercial-air-conditioning">Air Conditioning<\/a><a href="\/beer-glycol-systems">Beer (?:&|&amp;) Glycol<\/a><a href="\/preventative-maintenance">Preventative Maintenance<\/a><\/div>/gi,
+    /<div><h3>Services<\/h3><a href="\/commercial-refrigeration(?:\.html)?">Refrigeration<\/a><a href="\/commercial-air-conditioning(?:\.html)?">Air Conditioning<\/a><a href="\/beer-glycol-systems(?:\.html)?">Beer (?:&|&amp;) Glycol<\/a><a href="\/preventative-maintenance(?:\.html)?">Preventative Maintenance<\/a><\/div>/gi,
     FOOTER_SERVICES
   );
 
